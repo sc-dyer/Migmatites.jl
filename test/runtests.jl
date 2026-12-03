@@ -252,9 +252,8 @@ using DataFrames
         end
 
         testdf, xvar, yvar = read_werami_output("20SD06_R2c_1_trimmed.phm",iscelsius=true,iskbar = true)
-
-        petrodf = werami_to_petrosys(testdf, xvar, yvar,phasefunc =[feldspar_conditions])
         
+        petrodf = werami_to_petrosys(testdf, xvar, yvar,phasefunc =[feldspar_conditions])
         kd_vals = import_Kd_values("zr_kd.csv")
         add_te!.(petrodf[!,:system],(TraceElement("Zr",91.224,1001),))
         calc_Zr!.(petrodf[!,:system],petrodf[!,xvar],(kd_vals,))
