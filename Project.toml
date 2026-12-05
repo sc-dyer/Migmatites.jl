@@ -9,7 +9,7 @@ DocStringExtensions = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
 JPerpleX = "47cd544e-370f-4714-8b6c-e3a83d4a5076"
 
 [sources]
-JPerpleX = {path = "/home/scdyer/.julia/dev/JPerpleX.jl"}
+JPerpleX = {path = "/home/scdyer/.julia/dev/JPerpleX"}
 
 [compat]
 CSV = "0.10.15"
