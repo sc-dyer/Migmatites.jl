@@ -2,7 +2,7 @@
 
 julia_version = "1.13.1"
 manifest_format = "2.1"
-project_hash = "ae5a2e288fc4bac8c1532695b6159ef6e7a55718"
+project_hash = "350a6782cc672ea36cd7f5bb566b6d7389798bec"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -874,7 +874,7 @@ version = "1.8.0"
 
 [[deps.JPerpleX]]
 deps = ["ColorSchemes", "DataFrames", "DocStringExtensions", "Libdl", "PetroBase", "Reexport", "Statistics"]
-path = "../../JPerpleX"
+path = "/home/scdyer/.julia/dev/JPerpleX"
 uuid = "47cd544e-370f-4714-8b6c-e3a83d4a5076"
 version = "1.0.0-DEV"
 weakdeps = ["Makie"]
@@ -1310,11 +1310,11 @@ weakdeps = ["REPL"]
     REPLExt = "REPL"
 
 [[deps.PkgVersion]]
-deps = ["Pkg"]
-git-tree-sha1 = "f9501cc0430a26bc3d156ae1b5b0c1b47af4d6da"
+deps = ["TOML"]
+git-tree-sha1 = "beee5793d3b7d70905b851ab46342ea13f4a2e5f"
 registries = "General"
 uuid = "eebad327-c553-4316-9ea0-9fa01ccd7688"
-version = "0.3.3"
+version = "0.3.4"
 
 [[deps.PlotUtils]]
 deps = ["ColorSchemes", "Colors", "Dates", "PrecompileTools", "Printf", "Reexport", "Statistics"]
