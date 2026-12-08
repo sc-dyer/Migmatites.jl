@@ -297,6 +297,13 @@ function equilibrate_closed_system(meemumlib,sourcecompo,hostcompo,source_T,sour
 
 end
 
+"""
+$(TYPEDSIGNATURES)
+
+This is an internal function that is to be optimized with an optimization function to solve the point where the chemical potential of the `equilib_component`
+has an equivalent chemical potential in the host system and the melt system. This function simply returns the difference in chemical potentials in
+those two systems so that it may be optimized to be as close to 0 as possible with another function like `dumbsolve`
+"""
 function closed_system_optim(meemumlib,meltcompo,hostcompo,host_T,host_P,melt_proportion,x_change;equilib_component = "H2O",suppresswarn=false,phasefunc = [])
     
 
@@ -323,6 +330,12 @@ function closed_system_optim(meemumlib,meltcompo,hostcompo,host_T,host_P,melt_pr
     return μ_melt-μ_host
 end
 
+"""
+$(TYPEDSIGNATURES)
+
+This is a simple helper function used to change the concentration of a specific `component` from `compo1` by a molar fraction `diff` and 
+appropriately add it to `compo2` based on the relative proportion of system 1:system 2
+"""
 function balance_component(compo1, compo2, component,diff, proportion)
     #Takes from system1 and adds to system2 according to proportion of system1 to system2
     #So if there is 2 times as much of system1 as system2, and system1 is losing 1% of its H2O 
@@ -346,7 +359,14 @@ function balance_component(compo1, compo2, component,diff, proportion)
     #Get proportion of component of interestt
 end
 
+"""
+$(TYPEDSIGNATURES)
 
+This is a very simple optimization algorithm. It recursively zooms in on the solution to `f` until `f(x) < ftol` or until the difference
+in `x` values for the checked interval is less than `xtol`. This algorithm assumes that you are optimizing for `f = 0`. If no solution is converged
+upon before the number of iterations reaches 'maxiter', the process is aborted.
+
+"""
 function dumbsolve(f, intervalstart,intervalend;numchecks = 10, xtol = 1e-8, ftol = 1e-8, maxiter = 1000)
 
     checkrange = Vector(range(intervalstart,intervalend,numchecks))
@@ -371,10 +391,13 @@ function dumbsolve(f, intervalstart,intervalend;numchecks = 10, xtol = 1e-8, fto
         end
     end
     
+    # I believe I put this in here for the cases when the number of cells used was 
+    #too low and the minimum was missed somehow (all negative or all positive values) or issues with lots of NaN values
     if (posi == 0 && negi == 0) || (posi == 1 && negi == numchecks)
         return dumbsolve(f,intervalstart,intervalend, numchecks = numchecks*2, xtol = xtol, ftol = ftol, maxiter = maxiter-1)
     end
 
+    #I believe these are to deal with edge cases with NaN values removed at the beginning or end of the range
     if posi == 0
         newstart = intervalstart
         newend = checkrange[1]
@@ -398,12 +421,15 @@ function dumbsolve(f, intervalstart,intervalend;numchecks = 10, xtol = 1e-8, fto
     if minpos <= ftol
         return checkrange[posi]
     end
+
     if maxneg >= -ftol
         return checkrange[negi]
     end
+
     if abs(checkrange[posi] - checkrange[negi]) <= xtol
         return checkrange[posi]
     end
+
     if maxiter == 0
         @warn "Did not converge, returning best result"
         if abs(minpos) > abs(maxneg)
@@ -424,6 +450,7 @@ function dumbsolve(f, intervalstart,intervalend;numchecks = 10, xtol = 1e-8, fto
             return checkrange[negi]
         end
     end
+
     newstart = checkrange[negi]
     newend = checkrange[posi]
     if checkrange[negi] > checkrange[posi]
@@ -435,6 +462,11 @@ function dumbsolve(f, intervalstart,intervalend;numchecks = 10, xtol = 1e-8, fto
 
 end
 
+
+"""
+$(TYPEDSIGNATURES)
+Calculate `f` in a grid along `xrange` and `yrange` with number of nodes `xnodes` and `ynodes respectively`
+"""
 function gridcalc(f, xrange, yrange; xnodes = 10, ynodes = 10)
 
     xs = LinRange(xrange[1],xrange[2],xnodes)
