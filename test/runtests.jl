@@ -122,7 +122,7 @@ using DataFrames
     end
 
     @testset "Closed system tests" begin
-
+        #TODO: modify these tests when I change equilibrate_closed_system
         hostlib = init_meemum("23SD20A_melt-test3/Host")
         hostcompo = hostlib.composition
         close_meemum!(hostlib)

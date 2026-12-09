@@ -256,7 +256,10 @@ interest where both melt and host have the same chemical potential in that compo
 of melt to host rock. If `source_compo` or `host_compo` are not provided, it will default to the compositions defined 
 in the given dat files: `sourcefile` and `hostfile`. For this function to work as expected your sourcefile and 
 hostfile must have only P and T as independent variables and they must contain the same components.
+
+Perple_X lib must be initialized prior to running this function
 """
+#TODO: Need to modify to use just melt composition, simplify
 function equilibrate_closed_system(meemumlib,sourcecompo,hostcompo,source_T,source_P, host_T,host_P, melt_proportion;equilib_component = "H2O",suppresswarn = false, phasefunc = [],μthreshold = 5.0,xthreshold = 1E-5)
     #Set up: get the host rock composition
    
@@ -663,6 +666,35 @@ function melt_cycle_model_open(hostfile, sourcefile, host_T, host_P, t_path, p_p
     end
 end
 
+function melt_cycle_model_closed(hostfile, sourcefile, host_T, host_P, t_path, p_path, melt_proportion; host_compo = nothing,equilib_component = "H2O",suppresswarn = false, phasefunc = [],vol_threshold = 0.07,vol_residual = 0.01, numsteps = 100,source_compo=nothing)
+    sourcelib = init_meemum(sourcefile)
+    scomp = getcompo(sourcelin)
+    if !isnothing(source_compo)
+        scomp = source_compo
+    end
+
+    melts_i, restite_compos, system_steps, extract_T, extract_P = opensystem_melting_path(sourcelib, scomp, t_path, p_path,
+                                                                    vol_threshold=vol_threshold,vol_residual=vol_residual,
+                                                                    numsteps=numsteps, suppresswarn=suppresswarn, phasefunc=phasefunc)
+    
+    close_meemum!(sourcelib)
+
+    hostlib = init_meemum(hostfile)
+    hcomp = getcompo(hostlib)
+    if !isnothing(host_compo)
+        hcomp = host_compo
+    end
+    
+    if length(melts_i) > 0
+
+
+    else
+        return [], [], [], system_steps, [], []
+    end
+
+
+        
+end
 
 include("Partitioning.jl")
 
