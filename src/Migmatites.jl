@@ -481,6 +481,12 @@ function gridcalc(f, xrange, yrange; xnodes = 10, ynodes = 10)
     return results
 end
 
+"""
+$(TYPEDSIGNATURES)
+Models a heating P-T path described by `t_path` and `p_path` (must be the same length) for a specific rock with `composition`. 
+When the volume of melt exceeds the `vol_threshold` (volume fraction), melt is removed from the system with `vol_residual` (volume fraction) 
+left behind. 
+"""
 function opensystem_melting_path(meemumlib,composition,t_path,p_path;vol_threshold = 0.07,vol_residual = 0.01, numsteps = 100,suppresswarn=false,phasefunc = [])
 
     if length(t_path) != length(p_path)
@@ -566,7 +572,14 @@ end
 
 #     return melts, restite_compos, system_steps, extract_T, extract_X
 
-# end
+# 
+
+"""
+$(TYPEDSIGNATURES)
+This models an open system equilibration of `equilib_component` between a constantly flowing (i.e. fixed) melt with `melt_compo` and a host rock with 
+a composition defined in `hostfile` or optionally using `host_compo`. This works by calculating the μ of the chosen component in the melt system
+at the P and T conditions of the host and raising the μ of that component in the host system to match that of the melt system.
+"""
 function equilibrate_melt_opensys(hostfile,sourcefile,melt_compo,host_T,host_P;host_compo = nothing,equilib_component = "H2O",suppresswarn = false, phasefunc = [])
     sourcelib = init_meemum(sourcefile)
     melt_system = minimizepoint(sourcelib,host_T,host_P,suppresswarn=suppresswarn,composition = melt_compo, phasefunc = phasefunc)
@@ -587,6 +600,11 @@ function equilibrate_melt_opensys(hostfile,sourcefile,melt_compo,host_T,host_P;h
     return melt_system, host_system
 end
 
+
+"""
+$(TYPEDSIGNATURES)
+This function does the same thing as `equilibrate_melt_opensys` but is optimized for multiple melt systems.
+"""
 function equilibrate_melts_opensys(hostfile,sourcefile,melt_compos,host_T,host_P;host_compo = nothing,equilib_component = "H2O",suppresswarn = false, phasefunc = [])
     sourcelib = init_meemum(sourcefile)
     melt_systems = []
@@ -615,6 +633,12 @@ function equilibrate_melts_opensys(hostfile,sourcefile,melt_compos,host_T,host_P
     return melt_systems, host_systems
 end
 
+"""
+$(TYPEDSIGNATURES)
+This function models multi-stage melt cycle with a progressive P-T path of a source rock that results in melting following `t_path` and `p_path`. 
+Each melt extracted when the source rock exceeds `vol_threshold` is then used in the second stage of the model where an open system equilibration
+is done with a host rock defined in `hostfile` or `host_compo` for `equilib_component`.
+"""
 function melt_cycle_model_open(hostfile, sourcefile, host_T, host_P, t_path, p_path;host_compo = nothing,equilib_component = "H2O",suppresswarn = false, phasefunc = [],vol_threshold = 0.07,vol_residual = 0.01, numsteps = 100,source_compo=nothing)
     sourcelib = init_meemum(sourcefile)
     scomp = getcompo(sourcelib)
