@@ -249,17 +249,15 @@ end
 """
 $(TYPEDSIGNATURES)
 
-This is a two step function which calculates the system and phase properties of the melt source rock at 'source_T' and
-'source_P', then use the chemical potential of `equilib_component` and `melt_proportion` to calculate the system and 
-phase properties of the host rock at `host_T` and `host_P` attempts to converge on a proportion of the component of 
+This is a two step function which calculates the system and phase properties of the source rock at 'source_T' and
+'source_P' and extracts the melt, it then calculates the properties of the melt composition and host composition `hostcompo` at `host_T` and `host_P`
+and uses the chemical potential of `equilib_component` and `melt_proportion` to calculate the system and attempts to converge on a proportion of the component of 
 interest where both melt and host have the same chemical potential in that component. `melt_proportion` is the molar ratio 
-of melt to host rock. If `source_compo` or `host_compo` are not provided, it will default to the compositions defined 
-in the given dat files: `sourcefile` and `hostfile`. For this function to work as expected your sourcefile and 
-hostfile must have only P and T as independent variables and they must contain the same components.
+of melt to host rock. 
 
 Perple_X lib must be initialized prior to running this function
 """
-#TODO: Need to modify to use just melt composition, simplify
+
 function equilibrate_closed_system(meemumlib,sourcecompo,hostcompo,source_T,source_P, host_T,host_P, melt_proportion;equilib_component = "H2O",suppresswarn = false, phasefunc = [],μthreshold = 5.0,xthreshold = 1E-5)
     #Set up: get the host rock composition
    
@@ -299,6 +297,7 @@ function equilibrate_closed_system(meemumlib,sourcecompo,hostcompo,source_T,sour
     return source_system,melt_system, host_system
 
 end
+
 
 """
 $(TYPEDSIGNATURES)
@@ -635,6 +634,46 @@ function equilibrate_melts_opensys(hostfile,sourcefile,melt_compos,host_T,host_P
     close_meemum!(hostlib)
     return melt_systems, host_systems
 end
+
+"""
+$(TYPEDSIGNATURES)
+
+This function calculates the properties of the melt composition `meltcompo` and host composition `hostcompo` at `host_T` and `host_P`
+and uses the chemical potential of `equilib_component` and `melt_proportion` to calculate the system and attempts to converge on a proportion of the component of 
+interest where both melt and host have the same chemical potential in that component. `melt_proportion` is the molar ratio 
+of melt to host rock. 
+
+Perple_X lib must be initialized prior to running this function
+"""
+function equilibrate_melt_closedsys(meemumlib,meltcompo,hostcompo, host_T,host_P, melt_proportion;equilib_component = "H2O",suppresswarn = false, phasefunc = [],μthreshold = 5.0,xthreshold = 1E-5)
+    #Set up: get the host rock composition
+   
+    lowerlimit = -molfrac(hostcompo,equilib_component)/melt_proportion
+    
+    upperlimit = molfrac(meltcompo,equilib_component)
+   
+    x_change = dumbsolve(x -> closed_system_optim(meemumlib,meltcompo,hostcompo,host_T,host_P,
+                                            melt_proportion,x,equilib_component=equilib_component,
+                                            suppresswarn=suppresswarn,phasefunc=phasefunc),lowerlimit,upperlimit,ftol = μthreshold, xtol = xthreshold)
+    
+    
+    
+    # @show x_change
+    newmeltcompo, newhostcompo = balance_component(meltcompo,hostcompo,equilib_component,x_change,melt_proportion)
+  
+   
+    melt_system = minimizepoint(meemumlib,host_T,host_P,composition = newmeltcompo, suppresswarn = suppresswarn, phasefunc = phasefunc)
+    host_system = minimizepoint(meemumlib,host_T,host_P,composition = newhostcompo, suppresswarn = suppresswarn, phasefunc = phasefunc)
+    # chemi = findchemical(melt_system.composition,equilib_component)
+    # chemj = findchemical(host_system.composition,equilib_component)
+    # μ_melt = melt_system.composition[chemi].μ
+    # μ_host = host_system.composition[chemj].μ
+
+
+    return melt_system, host_system
+
+end
+
 
 """
 $(TYPEDSIGNATURES)
