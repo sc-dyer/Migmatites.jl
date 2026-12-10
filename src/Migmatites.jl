@@ -725,7 +725,13 @@ function melt_cycle_model_closed(hostfile, sourcefile, host_T, host_P, t_path, p
     end
     
     if length(melts_i) > 0
+        meltcompos = getcompo.(melts_i)
+  
+        melts_f, hosts = equilibrate_melts_closedsys.(hostlib,meltcompos,hcomp,host_T,host_P,melt_proportion;
+                                                    host_compo = host_compo, equilib_component = equilib_component,
+                                                    suppresswarn = suppresswarn, phasefunc = phasefunc)
 
+        return melts_f, hosts, restite_compos, system_steps, extract_T, extract_P
 
     else
         return [], [], [], system_steps, [], []
