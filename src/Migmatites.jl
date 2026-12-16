@@ -713,7 +713,7 @@ end
 
 function melt_cycle_model_closed(hostfile, sourcefile, host_T, host_P, t_path, p_path, melt_proportion; host_compo = nothing,equilib_component = "H2O",suppresswarn = false, phasefunc = [],vol_threshold = 0.07,vol_residual = 0.01, numsteps = 100,source_compo=nothing)
     sourcelib = init_meemum(sourcefile)
-    scomp = getcompo(sourcelin)
+    scomp = getcompo(sourcelib)
     if !isnothing(source_compo)
         scomp = source_compo
     end
@@ -733,7 +733,7 @@ function melt_cycle_model_closed(hostfile, sourcefile, host_T, host_P, t_path, p
     if length(melts_i) > 0
         meltcompos = getcompo.(melts_i)
   
-        melts_f, hosts = equilibrate_melts_closedsys.(hostlib,meltcompos,hcomp,host_T,host_P,melt_proportion;
+        melts_f, hosts = equilibrate_melt_closedsys.(hostlib,meltcompos,hcomp,host_T,host_P,melt_proportion;
                                                     host_compo = host_compo, equilib_component = equilib_component,
                                                     suppresswarn = suppresswarn, phasefunc = phasefunc)
 

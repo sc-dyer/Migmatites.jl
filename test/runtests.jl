@@ -231,10 +231,15 @@ using DataFrames
        
         sourcefile = "23SD20A_melt-test4/MeltSource"
         hostfile = "23SD20A_melt-test4/Host"
+        #TODO: add proper tests for this
         melts_f, hosts, restite_compos, system_steps, extract_T, extract_P = melt_cycle_model_open(hostfile,sourcefile,800,9000,t_path,p_path,numsteps = 1000)
-
+        @test length(melts_f) > 1
+        melts_f, hosts, restite_compos, system_steps, extract_T, extract_P = melt_cycle_model_closed(hostfile,sourcefile,800,9000,t_path,p_path,0.1,numsteps = 1000)
+        @test length(melts_f) > 1
         
     end
+
+  
 
     @testset "Partitioning tests" begin
         
