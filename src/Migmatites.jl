@@ -735,7 +735,7 @@ function melt_cycle_model_closed(hostfile, sourcefile, host_T, host_P, t_path, p
   
         # Does not broadcast appropriately
         outputs = equilibrate_melt_closedsys.((hostlib,),meltcompos,(hcomp,),host_T,host_P,melt_proportion;
-                                                    host_compo = (host_compo,), equilib_component = equilib_component,
+                                                    equilib_component = equilib_component,
                                                     suppresswarn = suppresswarn, phasefunc = phasefunc)
         melts_f = getindex.(outputs,1)
         hosts = getindex.(outputs,2)
